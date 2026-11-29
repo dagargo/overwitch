@@ -1834,7 +1834,7 @@ usb_shutdown_v3 (struct ow_engine *engine)
   libusb_release_interface (engine->usb.device_handle,
 			    OB3_USB_AUDIO_IN_INTERFACE);
   libusb_release_interface (engine->usb.device_handle,
-			    OB3_USB_AUDIO_IN_INTERFACE);
+			    OB3_USB_AUDIO_OUT_INTERFACE);
 
   for (int i = 0; i < OB3_TRANSFERS; i++)
     {
@@ -2668,8 +2668,8 @@ ow_engine_init (struct ow_engine *engine, struct ow_device *device,
       break;
     case OW_DEVICE_VERSION_2:
     case OW_DEVICE_VERSION_2_1:
-      usb_audio_in_interface = OB3_USB_AUDIO_IN_INTERFACE;
-      usb_audio_out_interface = OB3_USB_AUDIO_OUT_INTERFACE;
+      usb_audio_in_interface = OB2_USB_AUDIO_IN_INTERFACE;
+      usb_audio_out_interface = OB2_USB_AUDIO_OUT_INTERFACE;
       ops = &OW_ENGINE_OPS_V2;
       break;
     case OW_DEVICE_VERSION_3:
