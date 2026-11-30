@@ -3412,7 +3412,6 @@ set_usb_input_data_xfr_v3 (struct ow_engine *engine,
   size_t wso2h;
   ow_engine_status_t status;
   const unsigned int valid_frames = read_usb_input_xfr_v3 (engine, xfr);
-  const uint64_t now = engine->context->get_time ();
 
   if (!engine->v3_streaming_started)
     {
@@ -3447,17 +3446,7 @@ set_usb_input_data_xfr_v3 (struct ow_engine *engine,
   const unsigned int timeline_frames =
     timing_valid ? valid_frames : engine->frames_per_transfer;
 
-  pthread_spin_lock (&engine->lock);
-
-  if (engine->context->dll)
-    {
-      engine->context->dll_overbridge_update (engine->context->dll,
-					      timeline_frames, now);
-    }
-
-  status = engine->status;
-
-  pthread_spin_unlock (&engine->lock);
+  status = update_o2h_dll (engine, timeline_frames);
 
   if (status < OW_ENGINE_STATUS_RUN)
     return;
