@@ -72,8 +72,9 @@
 /*
  * Overbridge V3 / Tonverk framing, derived from USBPcap captures.
  *
- * O2H (EP 0x83): 24 packets per nominal 3 ms transfer. Each packet starts
- * with a little-endian frame count followed by 36 channels of signed LE PCM.
+ * O2H (EP 0x83): 24 packets per nominal 3 ms transfer. Each packet is:
+ *   4 B header (16-bit frame count + 16-bit device-clock counter) and is
+ *   followed by 36 channels of signed LE PCM.
  * Six frames (868 B) is nominal; seven-frame packets (1012 B) are also valid.
  *
  * H2O (EP 0x03): 3 packets per 3 ms transfer. Each 396-byte packet is:
@@ -3363,9 +3364,9 @@ read_usb_input_xfr_v3 (struct ow_engine *engine, struct libusb_transfer *xfr)
       if (!packet || p->actual_length < OB3_INPUT_HEADER_LEN)
 	continue;
 
-      uint32_t frames_le;
+      uint16_t frames_le;
       memcpy (&frames_le, packet, sizeof (frames_le));
-      unsigned int wire_frames = le32toh (frames_le);
+      unsigned int wire_frames = le16toh (frames_le);
 
       if (wire_frames == 0 || wire_frames > OB3_IN_MAX_FRAMES_PER_PACKET)
 	continue;
